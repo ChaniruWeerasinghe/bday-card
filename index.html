@@ -278,8 +278,19 @@
 
     @media (max-width: 768px) {
       .book-spread-viewport {
-        width: 96vw;
-        height: clamp(420px, 76dvh, 540px);
+        width: 100vw;
+        height: clamp(460px, 78dvh, 560px);
+        overflow: hidden;
+      }
+      .book-assembly {
+        width: 82vw;
+        max-width: 360px;
+      }
+      .book-assembly.state-spread.mobile-focus-left {
+        transform: translateX(50%);
+      }
+      .book-assembly.state-spread.mobile-focus-right {
+        transform: translateX(-50%);
       }
       .leaf-front,
       .leaf-back {
@@ -1233,21 +1244,30 @@
   <script>
     const TOTAL_LEAVES = 4;
     let currentStep = 0;
+    let mobileFocusSide = 'left'; // 'left' | 'right' on mobile <= 768px
 
-    function goToStep(targetStep) {
+    function isMobileView() {
+      return window.innerWidth <= 768;
+    }
+
+    function goToStep(targetStep, focusSide = null) {
       const clamped = Math.max(0, Math.min(TOTAL_LEAVES, targetStep));
       currentStep = clamped;
+      if (focusSide) mobileFocusSide = focusSide;
 
       const assembly = document.getElementById('bookAssembly');
       const tiltWrapper = document.getElementById('bookTiltWrapper');
 
-      assembly.classList.remove('is-dragging');
+      assembly.classList.remove('is-dragging', 'mobile-focus-left', 'mobile-focus-right');
       assembly.style.transform = '';
       tiltWrapper.style.transform = 'rotateX(0deg) rotateY(0deg)';
 
       assembly.classList.remove('state-spread', 'state-back');
       if (currentStep >= 1 && currentStep <= 3) {
         assembly.classList.add('state-spread');
+        if (isMobileView()) {
+          assembly.classList.add(mobileFocusSide === 'right' ? 'mobile-focus-right' : 'mobile-focus-left');
+        }
       } else if (currentStep === 4) {
         assembly.classList.add('state-back');
       }
@@ -1276,14 +1296,22 @@
     }
 
     function nextStep() {
+      if (isMobileView() && currentStep >= 1 && currentStep <= 3 && mobileFocusSide === 'left') {
+        goToStep(currentStep, 'right');
+        return;
+      }
       if (currentStep < TOTAL_LEAVES) {
-        goToStep(currentStep + 1);
+        goToStep(currentStep + 1, 'left');
       }
     }
 
     function prevStep() {
+      if (isMobileView() && currentStep >= 1 && currentStep <= 3 && mobileFocusSide === 'right') {
+        goToStep(currentStep, 'left');
+        return;
+      }
       if (currentStep > 0) {
-        goToStep(currentStep - 1);
+        goToStep(currentStep - 1, currentStep - 1 === 0 ? 'left' : 'right');
       }
     }
 
