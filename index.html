@@ -293,6 +293,31 @@
       .leaf-back {
         border-radius: 10px 3px 3px 10px;
       }
+      .leaf-front > div,
+      .leaf-back > div {
+        overflow-y: auto;
+        scrollbar-width: none;
+      }
+      .leaf-front > div::-webkit-scrollbar,
+      .leaf-back > div::-webkit-scrollbar {
+        display: none;
+      }
+    }
+
+    @media (max-height: 540px) and (orientation: landscape) {
+      .book-spread-viewport {
+        width: min(860px, 92vw);
+        height: min(88dvh, 460px);
+      }
+      .leaf-front > div,
+      .leaf-back > div {
+        overflow-y: auto;
+        scrollbar-width: none;
+      }
+      .leaf-front > div::-webkit-scrollbar,
+      .leaf-back > div::-webkit-scrollbar {
+        display: none;
+      }
     }
 
     .spine-hinge-groove {
