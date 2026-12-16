@@ -276,10 +276,10 @@
         0 0 0 1px rgba(213, 206, 192, 0.95);
     }
 
-    @media (max-width: 640px) {
+    @media (max-width: 768px) {
       .book-spread-viewport {
         width: 96vw;
-        height: 430px;
+        height: clamp(420px, 76dvh, 540px);
       }
       .leaf-front,
       .leaf-back {
@@ -287,6 +287,15 @@
       }
       .leaf-back {
         border-radius: 10px 3px 3px 10px;
+      }
+      .leaf-front > div,
+      .leaf-back > div {
+        overflow-y: auto;
+        scrollbar-width: none;
+      }
+      .leaf-front > div::-webkit-scrollbar,
+      .leaf-back > div::-webkit-scrollbar {
+        display: none;
       }
     }
 
@@ -450,7 +459,7 @@
     }
   </style>
 </head>
-<body class="min-h-screen flex items-center justify-center p-2 sm:p-6 selection:bg-oak/20 selection:text-espresso">
+<body class="min-h-[100dvh] flex items-center justify-center p-2 sm:p-6 selection:bg-oak/20 selection:text-espresso">
 
   <main class="w-full flex items-center justify-center">
     <div id="bookStage" class="book-stage">
