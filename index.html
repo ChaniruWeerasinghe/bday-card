@@ -282,41 +282,25 @@
         overflow: hidden;
       }
       .book-spread-viewport {
-        width: min(88dvh, 720px);
-        height: min(86vw, 480px);
-        transform: rotate(90deg);
-      }
-      .leaf-front,
-      .leaf-back {
-        border-radius: 3px 10px 10px 3px;
-      }
-      .leaf-back {
-        border-radius: 10px 3px 3px 10px;
-      }
-      .leaf-front > div,
-      .leaf-back > div {
-        overflow-y: auto;
-        scrollbar-width: none;
-      }
-      .leaf-front > div::-webkit-scrollbar,
-      .leaf-back > div::-webkit-scrollbar {
-        display: none;
+        width: 740px;
+        height: 490px;
+        flex-shrink: 0;
+        transform-origin: center center;
+        transform: rotate(90deg) scale(var(--mobile-book-scale, 0.72));
       }
     }
 
     @media (max-height: 540px) and (orientation: landscape) {
+      .book-stage {
+        height: 100dvh;
+        overflow: hidden;
+      }
       .book-spread-viewport {
-        width: min(860px, 92vw);
-        height: min(88dvh, 460px);
-      }
-      .leaf-front > div,
-      .leaf-back > div {
-        overflow-y: auto;
-        scrollbar-width: none;
-      }
-      .leaf-front > div::-webkit-scrollbar,
-      .leaf-back > div::-webkit-scrollbar {
-        display: none;
+        width: 740px;
+        height: 490px;
+        flex-shrink: 0;
+        transform-origin: center center;
+        transform: scale(var(--mobile-book-scale, 0.72));
       }
     }
 
@@ -1326,7 +1310,26 @@
         const resetBtn = e.target.closest('[data-reset="front"]');
         if (resetBtn) {
           e.stopPropagation();
-          goToStep(0);
+          function updateMobileBookScale() {
+      const vw = window.innerWidth;
+      const vh = window.innerHeight;
+      const isPortraitMobile = vw <= 768 && vh > vw;
+      const isLandscapeMobile = vh <= 540 && vw > vh;
+      if (isPortraitMobile) {
+        const s = Math.min((vw * 0.92) / 490, (vh * 0.92) / 740, 1);
+        document.documentElement.style.setProperty('--mobile-book-scale', s.toFixed(3));
+      } else if (isLandscapeMobile) {
+        const s = Math.min((vw * 0.92) / 740, (vh * 0.90) / 490, 1);
+        document.documentElement.style.setProperty('--mobile-book-scale', s.toFixed(3));
+      } else {
+        document.documentElement.style.removeProperty('--mobile-book-scale');
+      }
+    }
+    window.addEventListener('resize', updateMobileBookScale);
+    window.addEventListener('orientationchange', updateMobileBookScale);
+    updateMobileBookScale();
+
+    goToStep(0);
           return;
         }
 
@@ -1473,6 +1476,25 @@
         prevStep();
       }
     });
+
+    function updateMobileBookScale() {
+      const vw = window.innerWidth;
+      const vh = window.innerHeight;
+      const isPortraitMobile = vw <= 768 && vh > vw;
+      const isLandscapeMobile = vh <= 540 && vw > vh;
+      if (isPortraitMobile) {
+        const s = Math.min((vw * 0.92) / 490, (vh * 0.92) / 740, 1);
+        document.documentElement.style.setProperty('--mobile-book-scale', s.toFixed(3));
+      } else if (isLandscapeMobile) {
+        const s = Math.min((vw * 0.92) / 740, (vh * 0.90) / 490, 1);
+        document.documentElement.style.setProperty('--mobile-book-scale', s.toFixed(3));
+      } else {
+        document.documentElement.style.removeProperty('--mobile-book-scale');
+      }
+    }
+    window.addEventListener('resize', updateMobileBookScale);
+    window.addEventListener('orientationchange', updateMobileBookScale);
+    updateMobileBookScale();
 
     goToStep(0);
   </script>
